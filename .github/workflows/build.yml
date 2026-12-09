@@ -112,12 +112,17 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ARUMMY_KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
+      # Tanpa keystore, assembleRelease hanya menghasilkan
+      # app-release-unsigned.apk (tidak bisa dipasang), jadi app-release.apk
+      # tidak ada — warn saja supaya build debug tetap jalan (run #13 gagal
+      # di sini karena "error"). APK debug yang bisa dipasang adalah artefak
+      # uji; APK rilis bertanda tangan hanya ada bila secret keystore dibuat.
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: muse-multi-akun-release
           path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
+          if-no-files-found: warn
 
       # APK debug — bisa dipasang untuk uji tanpa keystore rilis.
       - name: Build APK debug (uji pasang)
