@@ -25,6 +25,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Izin tulis konten — tanpa ini GITHUB_TOKEN tidak bisa membuat rilis
+    # (run #15 gagal: "release not found" karena create ditolak diam-diam).
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -139,9 +143,13 @@ jobs:
       # diunduh publik tanpa masuk GitHub (artefak Actions butuh login, dan
       # peramban tidak bisa mengunggah ulang berkas unduhannya ke Drive).
       # gh sudah terpasang di runner; GITHUB_TOKEN otomatis.
+      # Perbaikan run #15: create JANGAN disembunyikan (2>/dev/null || true
+      # menelan kegagalan) — cek dulu rilisnya ada atau tidak, baru create.
       - name: Terbitkan APK debug ke Rilis debug-latest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create debug-latest --title "APK Debug Terbaru" --notes "APK debug terbaru dari build otomatis (untuk uji pasang)." 2>/dev/null || true
+          if ! gh release view debug-latest >/dev/null 2>&1; then
+            gh release create debug-latest --title "APK Debug Terbaru" --notes "APK debug terbaru dari build otomatis (untuk uji pasang)."
+          fi
           gh release upload debug-latest app/build/outputs/apk/debug/app-debug.apk --clobber
