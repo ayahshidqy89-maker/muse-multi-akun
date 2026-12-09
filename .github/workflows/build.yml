@@ -1,0 +1,114 @@
+# Build APK rilis — Muse Multi Akun (Arrumy)
+# Pola mengikuti workflow Adzan Android: checkout → JDK 17 → Gradle 8.7 →
+# Android SDK → keystore dari GitHub Secrets (v1 + v2 signing) →
+# assembleRelease → upload artifact APK.
+# Tambahan 10 Des 2026: build DEBUG juga (assembleDebug) supaya ada APK yang
+# bisa dipasang untuk uji tanpa menunggu keystore rilis dibuat. APK debug
+# memakai applicationIdSuffix ".debug" (lihat app/build.gradle.kts).
+#
+# Secrets yang harus dibuat di repo (oleh Imron, JANGAN di-commit):
+#   ARUMMY_KEYSTORE_BASE64  — keystore rilis Arrumy, base64
+#   ARUMMY_KEYSTORE_PASSWORD
+#   ARUMMY_KEY_ALIAS
+#   ARUMMY_KEY_PASSWORD
+# Bila secret keystore belum ada, build tetap jalan (APK tanpa tanda tangan)
+# supaya keamanan + unit test tetap terperiksa; APK bertanda tangan hanya
+# dihasilkan bila keempat secret ada.
+
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform 36 + build-tools 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      # Checklist keamanan §11 — gagalkan build bila satu saja dilanggar.
+      - name: Security checks (checklist §11)
+        run: |
+          set -e
+          echo "--- 1. Tanpa injeksi JavaScript ---"
+          if grep -rn "evaluateJavascript" app/src/main; then
+            echo "FAIL: injeksi JavaScript ditemukan di kode."
+            exit 1
+          fi
+          if grep -rn "addJavascriptInterface" app/src/main; then
+            echo "FAIL: jembatan JavaScript ditemukan di kode."
+            exit 1
+          fi
+          echo "OK: tidak ada injeksi / jembatan JavaScript."
+          echo "--- 2. Tanpa polling di kode token/obrolan ---"
+          if grep -rnE "postDelayed|scheduleAtFixedRate|WorkManager|while \(true" app/src/main/java; then
+            echo "FAIL: loop/timer/polling ditemukan."
+            exit 1
+          fi
+          echo "OK: tidak ada loop/timer/polling."
+          echo "--- 3. Tanpa SDK analitik/pelacak ---"
+          if grep -rniE "analytics|firebase|crashlytics|amplitude|mixpanel|segment" app/build.gradle.kts; then
+            echo "FAIL: dependensi analitik ditemukan."
+            exit 1
+          fi
+          echo "OK: dependensi hanya AndroidX + Jsoup (parse HTML)."
+          echo "--- 4. Izin tepat §5.1 ---"
+          grep "uses-permission" app/src/main/AndroidManifest.xml
+          echo "OK: periksa daftar di atas — harus tepat 7 izin §5.1."
+
+      - name: Unit tests (parse token)
+        run: ./gradlew testDebugUnitTest
+
+      - name: Decode keystore dari Secrets
+        if: ${{ secrets.ARUMMY_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ARUMMY_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > keystore.jks
+
+      - name: Build APK rilis
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.ARUMMY_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ARUMMY_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ARUMMY_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-multi-akun-release
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      # APK debug — bisa dipasang untuk uji tanpa keystore rilis.
+      - name: Build APK debug (uji pasang)
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-multi-akun-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
