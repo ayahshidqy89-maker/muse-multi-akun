@@ -29,6 +29,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # gradlew kehilangan bit eksekusi saat push snapshot (push_files tidak
+      # menyimpan mode berkas) — run #12 gagal "Permission denied" (10 Des).
+      # chmod di sini lebih awet daripada mengandalkan mode git.
+      - name: Beri izin eksekusi gradlew
+        run: chmod +x gradlew
+
       - name: Set up JDK 17 (Temurin)
         uses: actions/setup-java@v4
         with:
