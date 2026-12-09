@@ -82,10 +82,19 @@ jobs:
         run: ./gradlew testDebugUnitTest
 
       - name: Decode keystore dari Secrets
-        if: ${{ secrets.ARUMMY_KEYSTORE_BASE64 != '' }}
+        # TANPA "if: secrets..." — GitHub menolak konteks secrets di "if"
+        # (10 Des 2026: seluruh run gagal "Unrecognized named-value: 'secrets'").
+        # Cek kosong dilakukan di shell; secrets di env: tetap diizinkan
+        # (pola yang sama dipakai workflow Adzan yang sudah terbukti jalan).
         env:
           KEYSTORE_B64: ${{ secrets.ARUMMY_KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > keystore.jks
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > keystore.jks
+            echo "Keystore didekode."
+          else
+            echo "Secret keystore belum ada — lanjut tanpa tanda tangan."
+          fi
 
       - name: Build APK rilis
         env:
