@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seluruh teks aplikasi berbahasa Indonesia. -->
+<resources>
+    <string name="app_name">Muse Multi Akun</string>
+    <string name="app_full_name">Muse Multi Akun (Arrumy)</string>
+    <string name="app_tagline">Arrumy — wadah akun Muse</string>
+    <string name="add_slot">+ TAMBAH SLOT</string>
+    <string name="open_slot">BUKA</string>
+    <string name="settings">Pengaturan</string>
+    <string name="back">‹</string>
+    <string name="add_tab">+ Tambah</string>
+    <string name="reload">Muat ulang</string>
+    <string name="web_error_title">Tidak bisa membuka halaman.</string>
+    <string name="web_error_body">Periksa sambungan internet, lalu muat ulang.</string>
+    <string name="empty_slots">Belum ada slot. Ketuk \"+ TAMBAH SLOT\" untuk menambah akun.</string>
+    <string name="login_note">Login dilakukan di dalam tiap slot. Aplikasi tidak pernah meminta atau menyimpan kata sandi.</string>
+    <string name="token_empty">Belum ada angka token — ketuk untuk isi manual.</string>
+    <string name="token_edit_hint">✎ isi manual</string>
+    <string name="token_free_title">Paket gratis</string>
+    <string name="token_extra_title">Token tambahan</string>
+    <string name="token_extra_sub">Tidak pernah kedaluwarsa</string>
+    <string name="settings_keep_alive">Jaga slot tetap hidup (keep-alive)</string>
+    <string name="settings_keep_alive_desc">Foreground service + WakeLock menjaga proses slot tetap hidup supaya sesi tidak mati. Tidak membaca atau mengirim apa pun.</string>
+    <string name="settings_notifications">Notifikasi tetap</string>
+    <string name="settings_notifications_desc">Notifikasi \"Slot Muse tetap hidup\" selama keep-alive jalan. Wajib ada untuk foreground service.</string>
+    <string name="settings_battery">Pengecualian optimasi baterai</string>
+    <string name="settings_battery_desc">Supaya sistem tidak mematikan keep-alive. Dibuka di halaman pengaturan sistem — pilih aplikasi ini sendiri di sana.</string>
+    <string name="settings_slots">Slot</string>
+    <string name="settings_token_manual">Token — entri manual</string>
+    <string name="settings_about">Tentang</string>
+</resources>

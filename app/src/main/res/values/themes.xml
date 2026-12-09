@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tema Neo-Brutalism: latar kuning, teks hitam, font bawaan Baloo 2. -->
+<resources>
+    <style name="Theme.MuseMultiAkun" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/pink</item>
+        <item name="colorPrimaryDark">@color/black</item>
+        <item name="colorAccent">@color/cyan</item>
+        <item name="android:windowBackground">@color/yellow</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:fontFamily">@font/baloo2</item>
+        <item name="fontFamily">@font/baloo2</item>
+        <item name="android:alertDialogTheme">@style/Theme.MuseMultiAkun.Dialog</item>
+    </style>
+
+    <style name="Theme.MuseMultiAkun.Dialog" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/pink</item>
+        <item name="colorAccent">@color/cyan</item>
+        <item name="android:fontFamily">@font/baloo2</item>
+        <item name="fontFamily">@font/baloo2</item>
+    </style>
+
+    <!-- Judul besar / logo: Staatliches. -->
+    <style name="TextTitle">
+        <item name="android:fontFamily">@font/staatliches</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <!-- Header: Baloo 2 (800). -->
+    <style name="TextHeader">
+        <item name="android:fontFamily">@font/baloo2</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <!-- Isi: Baloo 2 (400). -->
+    <style name="TextBody">
+        <item name="android:fontFamily">@font/baloo2</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Teks kecil tebal untuk indikator token. -->
+    <style name="TextToken">
+        <item name="android:fontFamily">@font/baloo2</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

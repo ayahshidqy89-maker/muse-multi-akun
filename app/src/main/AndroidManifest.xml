@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Muse Multi Akun (Arrumy) — manifest.
+  Izin TEPAT seperti SPEK §5.1, tidak lebih: INTERNET, FOREGROUND_SERVICE +
+  FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, POST_NOTIFICATIONS, CAMERA,
+  RECORD_AUDIO. Tanpa SMS, kontak, lokasi, penyimpanan, telepon.
+  Tanpa REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: pengecualian baterai dibuka lewat
+  halaman pengaturan sistem (tanpa izin) dari Pengaturan.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Muse Multi Akun"
+        android:theme="@style/Theme.MuseMultiAkun"
+        android:usesCleartextTraffic="false">
+
+        <!-- Layar Akun (launcher, proses utama). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Layar Sesi. Satu Activity, sepuluh alias — tiap alias berjalan di
+          prosesnya sendiri (:slot1..:slot10). SlotActivity dipanggil
+          WebView.setDataDirectorySuffix("slotN") sebelum WebView pertama dibuat
+          di proses itu, jadi cookie tiap slot terpisah (§3.2). Activity aslinya
+          tidak diekspor; yang dibuka aplikasi hanyalah aliasnya.
+        -->
+        <activity
+            android:name=".SlotActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity-alias
+            android:name=".Slot1"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot1"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot2"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot2"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot3"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot3"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot4"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot4"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot5"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot5"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot6"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot6"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot7"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot7"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot8"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot8"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot9"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot9"
+            android:exported="false" />
+        <activity-alias
+            android:name=".Slot10"
+            android:targetActivity=".SlotActivity"
+            android:process=":slot10"
+            android:exported="false" />
+
+        <!-- Layar Pengaturan (proses utama). -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <!-- Keep-alive: foreground service tipe dataSync (§3.3). -->
+        <service
+            android:name=".KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!--
+          Fetch token otomatis: satu service per slot, masing-masing di proses
+          :slotN-nya — hanya di situ CookieManager mengembalikan cookie slot itu.
+          Service sekali-jalan: satu fetch HTTP lalu berhenti sendiri.
+        -->
+        <service android:name=".TokenFetchServiceSlot1" android:process=":slot1" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot2" android:process=":slot2" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot3" android:process=":slot3" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot4" android:process=":slot4" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot5" android:process=":slot5" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot6" android:process=":slot6" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot7" android:process=":slot7" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot8" android:process=":slot8" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot9" android:process=":slot9" android:exported="false" />
+        <service android:name=".TokenFetchServiceSlot10" android:process=":slot10" android:exported="false" />
+
+        <!-- FileProvider untuk foto kamera (file chooser WebView). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="id.arrumy.musemulti.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

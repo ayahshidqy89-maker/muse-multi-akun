@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ditampilkan bila belum ada slot sama sekali. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/TextBody"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:gravity="center"
+    android:padding="16dp"
+    android:text="@string/empty_slots" />
