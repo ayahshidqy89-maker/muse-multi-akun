@@ -40,13 +40,15 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # TANPA action setup-android — v3 gagal 10 Des 2026 ("Failed to find
+      # package 'tools'"): action itu mencoba memasang paket SDK 'tools' yang
+      # sudah tidak ada. Runner ubuntu sudah membawa Android SDK + cmdline-tools
+      # (ANDROID_HOME), jadi langsung pakai sdkmanager bawaannya seperti
+      # workflow Adzan yang sudah terbukti jalan.
       - name: Install SDK platform 36 + build-tools 36
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
       # Checklist keamanan §11 — gagalkan build bila satu saja dilanggar.
       - name: Security checks (checklist §11)
