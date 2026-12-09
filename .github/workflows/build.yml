@@ -134,3 +134,14 @@ jobs:
           name: muse-multi-akun-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # APK debug juga diterbitkan ke Rilis "debug-latest" supaya bisa
+      # diunduh publik tanpa masuk GitHub (artefak Actions butuh login, dan
+      # peramban tidak bisa mengunggah ulang berkas unduhannya ke Drive).
+      # gh sudah terpasang di runner; GITHUB_TOKEN otomatis.
+      - name: Terbitkan APK debug ke Rilis debug-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create debug-latest --title "APK Debug Terbaru" --notes "APK debug terbaru dari build otomatis (untuk uji pasang)." 2>/dev/null || true
+          gh release upload debug-latest app/build/outputs/apk/debug/app-debug.apk --clobber
